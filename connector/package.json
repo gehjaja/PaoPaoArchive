@@ -1,0 +1,6 @@
+{
+  "name":"dsh-paopao-connector","type":"module","version":"1.2.5",
+  "description":"泡泡档案馆连接器",
+  "main":"./index.js","exports":{".":"./index.js","./client":"./client.js","./package.json":"./package.json"},
+  "dsh":{"client":{"platform":"web","immediately":true,"inject":[]}}
+}

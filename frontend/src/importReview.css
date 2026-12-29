@@ -1,0 +1,15 @@
+.import-review-files { display: grid; gap: 1rem; }
+.import-review-file { border-top: 1px solid var(--line); padding-top: .8rem; overflow-wrap: anywhere; }
+.import-review-file h3 { margin: 0 0 .65rem; }
+.import-review-file fieldset { margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 5px; padding: .65rem; }
+.import-review-file legend { padding-inline: .25rem; color: var(--quiet); font-size: .875rem; }
+.import-review-candidate { display: grid; gap: .45rem; margin-bottom: .65rem; }
+.import-review-candidate p { margin: 0; }
+.import-review-option { display: flex; align-items: baseline; gap: .55rem; }
+.import-review-option input { width: auto; flex-shrink: 0; accent-color: var(--gold); }
+.import-review-file summary { color: var(--gold); cursor: pointer; font-size: .875rem; }
+.import-review-file .import-review-excerpt { margin: .25rem 0 0; padding: .4rem .55rem; border-inline-start: 2px solid var(--line); white-space: pre-wrap; }
+.import-review-excerpt small { display: block; margin-bottom: .25rem; }
+.import-review-difference { display: grid; gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.import-review-source { margin-top: .5rem; }
+.import-review-source select { width: 100%; margin-top: .35rem; }

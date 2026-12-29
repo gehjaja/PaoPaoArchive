@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>泡泡放映室</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b21;color:#f4eee1;font:15px/1.6 system-ui,sans-serif}
+main{height:100dvh;min-height:420px;display:flex;flex-direction:column;isolation:isolate;overflow:auto;position:relative}
+#back{position:absolute;inset:0;z-index:-2;background:center/cover}
+main:before{position:absolute;inset:0;content:"";z-index:-1;background:linear-gradient(#071115ec,transparent 35%,#07111580 62%,#091115 95%)}
+header,footer,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header,footer{padding:12px 3%}
+header{justify-content:space-between}
+button,select{cursor:pointer;font:inherit;color:inherit;border:1px solid #dfdedf40;background:#122429dc;border-radius:7px;padding:6px 11px}
+button:hover,button:focus-visible,select:focus{background:#345059}
+button:disabled{opacity:.42;cursor:default}
+select{max-width:min(52vw,320px)}
+#stage{flex:1;display:flex;flex-direction:column;cursor:pointer;min-height:200px}
+#heading{padding:0 4%;text-shadow:0 2px 6px #03151d}
+h1,h2,p,figure{margin:0}
+h1{font:500 clamp(20px,3vw,38px)/1.4 Georgia,"SimSun",serif;letter-spacing:.08em}
+small,#label,#notice{color:#ecd193}
+#cast{display:flex;justify-content:center;align-items:end;gap:2vw;flex:1;overflow:auto;padding:8px 0}
+figure{display:grid;justify-items:center;opacity:.5;transition:.45s}
+article.narration{background:#101e25ed;border-color:#8eafbc77;border-inline-start:4px solid #92bac8}
+.narration #label{color:#b7dae6;font-size:.88rem;letter-spacing:.12em}
+.narration #words{color:#e0ebee;font-size:clamp(16px,1.85vw,22px)}
+figure.active{opacity:1;transform:translateY(-4px)}
+figure img,figure b{width:clamp(68px,14vw,210px);height:clamp(85px,22vh,260px);object-fit:cover;object-position:top;border-radius:50% 50% 8px 8px;border:1px solid #ebd4a8a0}
+figure b{display:grid;place-items:center;background:linear-gradient(#233b42,#13242c);font:36px SimSun,serif}
+figcaption{font-size:13px;text-shadow:1px 1px 4px black}
+article{background:#0a161be8;border:1px solid #cbb48170;border-radius:12px;margin:0 3%;padding:12px 3%;box-shadow:0 8px 28px #0003}
+#words{font:clamp(17px,2.1vw,24px)/1.7 Georgia,"SimSun",serif;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3.4em;max-height:29vh;overflow:auto}
+#notice{white-space:pre-line;max-height:17vh;overflow:auto}
+#dice{font:bold 19px/1.6 monospace;color:#b7e8ed}
+#dice.lucky{color:#ffdc80;text-shadow:0 0 14px #edac26}
+#dice.fumble{color:#ffa19b;text-shadow:0 0 14px red}
+#auto{background:#d9bc81;color:#132229}
+progress{width:100%;height:4px;accent-color:#dcbe7f}
+dialog{width:min(560px,93%);max-height:85vh;overflow:auto;background:#11252b;color:inherit;border:1px solid #cbb48170;border-radius:14px}
+dialog::backdrop{background:#0009}
+dialog p,dialog button{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}
+dialog label,dialog section button{display:block}
+dialog section button{width:100%;text-align:left}
+dialog form{text-align:right}
+.motion .enter{animation:appear .65s ease-out}
+.motion .exit{animation:depart .4s both}
+.motion .turn{animation:flash .8s}
+@keyframes appear{from{opacity:0;transform:translateY(9px)}}
+@keyframes depart{to{opacity:0;transform:translateY(12px)}}
+@keyframes flash{40%{filter:brightness(1.8) saturate(1.7)}}
+@media(max-width:650px){header,footer{padding:8px 3%}button,select{font-size:13px;padding:6px 8px}#words{font-size:17px}figure img,figure b{height:110px;width:74px}#cast{justify-content:safe center}article{padding:9px 4%}}
+</style>
+<main class="motion">
+<div id="back"></div>
+<header><select id="chapters" aria-label="章节"></select>
+<nav><button id="leads">线索</button><button id="brief" hidden>回顾提要</button><button id="source">原文</button><button id="settings">演出</button><button id="full">全屏</button></nav></header>
+<div id="stage">
+<div id="heading"><small id="meta"></small><h1></h1></div>
+<div id="cast"></div>
+<article><div id="label"></div><div id="dice"></div><div id="words"></div><div id="notice"></div></article>
+</div>
+<footer><progress></progress><button id="prev">上一句</button><button id="auto">自动播放</button><button id="next">下一句</button>
+<select id="speed" aria-label="速度"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option><option>4×</option></select>
+<button id="return" hidden>返回回溯前</button><small id="count"></small></footer>
+</main>
+<dialog id="popup"><button type="button" class="close">关闭</button><h2></h2><section></section></dialog>
+<dialog id="options"><button type="button" class="close">关闭</button>
+<label><input type="checkbox" checked id="motion">动画与逐字显示</label>
+<label><input type="checkbox" checked id="roll">骰点动画</label>
+<label><input type="checkbox" id="adapt">同时显示卷宗改编旁白</label>
+<label><input type="checkbox" id="sound">开启声音</label>
+<label>音乐 <input type="range" id="music" value="25"></label>
+<label>环境 <input type="range" id="ambience" value="30"></label>
+<label>骰点与结果 <input type="range" id="effects" value="30"></label>
+<label>环境音 <select id="environment"><option>自动</option><option>雨声</option><option>海浪</option><option>钟声</option><option>脚步</option><option>静音</option></select></label>
+<p>空格 / → 继续，← 上一句，A 播放或暂停，F 全屏。点击台词可跳过演出。</p></dialog>
+<script>
+const movie = /*MOVIE*/null
+const $ = selector => document.querySelector(selector)
+for (const button of document.querySelectorAll('dialog .close')) {
+  button.onclick = () => button.closest('dialog').close()
+}
+const rows = movie.rows
+const recap = movie.mode === 'recap'
+const stages = []
+const leads = new Map()
+const art = ['radial-gradient(ellipse at 70% 38%,#b5aea0 0%,#536f78 26%,#263e4c 65%,#12212a)',
+ 'radial-gradient(ellipse at 27% 45%,#987454,#493f39 33%,#172023 80%)',
+ 'linear-gradient(165deg,#263751,#75828a 48%,#34545f 49%,#152933)']
+let index = 0, previous = -1, playing = false, timer, frame, finish, returnTo
+let context, ambienceTimer, musicTimer, ocean
+const tracks = {music:new Audio(), ambience:new Audio()}
+const storageKey = 'screening:'+movie.module+':'+movie.mode+':'+(rows[0]?.id||'')+':'+rows.length
+$('#brief').hidden = !recap
+$('#brief').onclick = ()=>{
+  const panel = show('上集回顾')
+  for (const text of rows.at(-1).summary || []) panel.append(element('p',text))
+}
+document.title = movie.module+' · 泡泡放映室'
+function element(tag, text) {
+  const node = document.createElement(tag)
+  node.textContent = text
+  return node
+}
+function show(title) {
+  pause()
+  $('h2').textContent = title
+  $('section').replaceChildren()
+  $('#popup').showModal()
+  return $('section')
+}
+function jumpButton(label, target) {
+  const button = element('button', label)
+  button.onclick = () => {
+    returnTo ??= index
+    $('#return').hidden = false
+    $('#popup').close()
+    go(target)
+  }
+  return button
+}
+function compile() {
+  let stage
+  rows.forEach((r,i) => {
+    if (r.split || !stage) {
+      stage = {start:i, people:new Map(), number:stages.length+1}
+      stages.push(stage)
+      const option = new Option('第 '+r.round+' 团 · '+stage.number+' 幕　'+r.title, i)
+      option.title = r.intro
+      $('#chapters').add(option)
+    }
+    r.stage = stage
+    r.castId = r.castKey ? 'actor:'+r.sid+':'+r.castKey : 'name:'+r.speaker
+    if (!r.host && r.speaker) {
+      const current = stage.people.get(r.castId)
+      if (!current || (!current.portrait && r.portrait)) stage.people.set(r.castId,r)
+    }
+    if (r.clue) {
+      if (!leads.has(r.clue)) leads.set(r.clue,[])
+      leads.get(r.clue).push(i)
+    }
+  })
+}
+function tone(hz, seconds, channel='effects') {
+  if (!context || !$('#sound').checked) return
+  const osc = context.createOscillator(), gain = context.createGain()
+  osc.frequency.value = hz
+  gain.gain.value = +$('#'+channel).value/600
+  gain.gain.exponentialRampToValueAtTime(.0001,context.currentTime+seconds)
+  osc.connect(gain).connect(context.destination)
+  osc.start()
+  osc.stop(context.currentTime+seconds)
+}
+function stopAudio() {
+  clearInterval(ambienceTimer)
+  clearInterval(musicTimer)
+  ocean?.stop()
+  ocean = null
+  Object.values(tracks).forEach(track=>track.pause())
+}
+function audio() {
+  stopAudio()
+  if (!$('#sound').checked || !rows.length) return
+  context ??= new AudioContext()
+  context.resume()
+  const scene = rows[rows[index].stage.start]
+  for (const [channel,track] of Object.entries(tracks)) {
+    if (!movie.assets[scene[channel]]) continue
+    track.src = movie.assets[scene[channel]]
+    track.volume = +$('#'+channel).value/100
+    track.loop = true
+    track.play().catch(()=>{})
+  }
+  if (!scene.music) {
+    const notes = [220,330,392,494,440,330,294,247,196,294,370,440,392,294,247,165]
+    let beat = 0
+    const playNote = ()=>{
+      if (beat%4===0) tone(notes[beat]/2,3.2,'music')
+      tone(notes[beat],1.8,'music')
+      beat = (beat+1)%notes.length
+    }
+    playNote()
+    musicTimer = setInterval(playNote,850)
+  }
+  if (scene.ambience) return
+  let env = $('#environment').value
+  if (env === '自动') env = /海|潮|码头/.test(scene.text) ? '海浪' : /钟/.test(scene.text) ? '钟声' : '雨声'
+  if (env === '静音') return
+  if (env === '雨声' || env === '海浪') {
+    const length = context.sampleRate*5
+    const buffer = context.createBuffer(1,length,context.sampleRate)
+    const samples = buffer.getChannelData(0)
+    for (let i=0;i<length;i++) samples[i] = (Math.random()-.5)*(env==='雨声' ? .25 : .35+.3*Math.sin(i*2*Math.PI/length))
+    ocean = context.createBufferSource()
+    ocean.buffer = buffer
+    ocean.loop = true
+    const filter = context.createBiquadFilter()
+    filter.frequency.value = env==='雨声' ? 4400 : 580
+    const gain = context.createGain()
+    gain.gain.value = +$('#ambience').value/170
+    ocean.connect(filter).connect(gain).connect(context.destination)
+    ocean.start()
+  } else {
+    const ring = ()=>env==='钟声' ? tone(523,2,'ambience') : tone(85,.16,'ambience')
+    ring()
+    ambienceTimer = setInterval(ring,env==='钟声' ? 5800 : 630)
+  }
+}
+function pause() {
+  playing = false
+  clearTimeout(timer)
+  $('#auto').textContent = '自动播放'
+}
+function schedule() {
+  clearTimeout(timer)
+  if (!playing || finish) return
+  const delay = movie.seconds ? Math.max(800,movie.seconds*1000/rows.length-1100) : recap ? Math.max(800,75000/rows.length-1200) : Math.max(1900,rows[index].text.length*102)
+  timer = setTimeout(()=>index+1<rows.length ? go(index+1) : pause(),delay/parseFloat($('#speed').value))
+}
+function cast(r) {
+  const pane = $('#cast')
+  const change = previous !== r.stage.start
+  if (change) {
+    for (const old of [...pane.children]) {
+      const next = r.stage.people.get(old.dataset.castId)
+      if (!next || old.dataset.portrait!==(next.portrait||'')) old.remove()
+    }
+    const scene = rows[r.stage.start]
+    $('#back').style.backgroundImage = movie.assets[scene.background] ? 'url("'+movie.assets[scene.background]+'")' : art[(r.stage.number-1)%art.length]
+    $('#back').className = 'enter'
+    audio()
+  }
+  for (const [castId,person] of r.stage.people) {
+    const name = person.speaker
+    let card = [...pane.children].find(n=>n.dataset.castId===castId)
+    if (!card) {
+      card = element('figure','')
+      card.dataset.castId = castId
+      card.dataset.portrait = person.portrait||''
+      const pic = movie.assets[person.portrait]
+      const face = pic ? new Image() : element('b',name.slice(0,1))
+      if (pic) face.src = pic
+      card.append(face,element('figcaption',name))
+      pane.append(card)
+      card.classList.add('enter')
+    }
+    card.classList.toggle('active',!r.host && !!r.speaker && r.castId===castId)
+  }
+  previous = r.stage.start
+}
+function go(i) {
+  if (i<0 || i>=rows.length) return
+  clearTimeout(timer)
+  cancelAnimationFrame(frame)
+  index = i
+  const r = rows[i], check = r.check, speed = parseFloat($('#speed').value)
+  const motion = $('#motion').checked
+  $('main').classList.toggle('motion',motion)
+  $('#chapters').value = r.stage.start
+  $('#meta').textContent = [movie.module,r.place,r.time].filter(Boolean).join('　·　')
+  $('h1').textContent = rows[r.stage.start].title
+  cast(r)
+  $('#prev').disabled = i===0
+  $('#next').disabled = i===rows.length-1
+  $('#count').textContent = (i+1)+' / '+rows.length
+  $('progress').value = (i+1)/rows.length
+  $('#label').textContent = r.host ? (r.check?'主持人 · 检定':r.kind==='状态'?'主持人 · 状态记录':'旁白') : [r.speaker,r.kind,'原文'].filter(Boolean).join('　·　')
+  const info = [...(r.summary || [])]
+  if (r.clue) info.push((r.resolved?'结案':r.pending?'待查':leads.get(r.clue)[0]===i?'发现线索':'关联线索')+' · '+r.clue)
+  if (r.npc) info.push('人物 · '+r.npc)
+  if (r.status.length) info.push(r.status.join('　'))
+  if (r.adaptation && (recap || $('#adapt').checked)) info.push(r.adapted_by+'改编旁白 · '+r.adaptation)
+  $('#notice').textContent = info.join('\n')
+  const dice = $('#dice')
+  dice.className = ''
+  dice.textContent = ''
+  $('article').className = r.highlight ? 'turn' : ''
+  $('article').classList.toggle('narration',!!r.host)
+  const words = $('#words')
+  words.textContent = ''
+  words.scrollTop = 0
+  const dialogue = check ? '' : r.text
+  const chars = Array.from(dialogue)
+  const rollTime = check && motion && $('#roll').checked ? 820 : 0
+  if (rollTime) tone(125,.18)
+  const start = performance.now()
+  finish = () => {
+    cancelAnimationFrame(frame)
+    finish = null
+    words.textContent = dialogue
+    if (check) {
+      dice.textContent = check.character+' · '+check.skill+'　'+(check.dice ? check.dice+'=' : '')+check.roll+'/'+check.target+'　'+check.result
+      dice.className = check.result==='大成功' ? 'lucky turn' : check.result==='大失败' ? 'fumble turn' : ''
+      tone(check.result.includes('失败') ? 130 : 660,.55)
+    }
+    schedule()
+  }
+  function animate(now) {
+    const elapsed = Math.max(0,now-start)*speed
+    if (check && elapsed < rollTime) dice.textContent = '◈ '+check.dice+'　'+'⚀⚄⚃⚅⚁⚂'[Math.floor(elapsed/75)%6]
+    else {
+      const count = Math.floor((elapsed-rollTime)/(recap ? Math.min(32,1000/chars.length) : 32))
+      if (count>=chars.length) return finish()
+      words.textContent = chars.slice(0,count).join('')
+    }
+    frame = requestAnimationFrame(animate)
+  }
+  if (motion) frame = requestAnimationFrame(animate)
+  else finish()
+  if (parent!==window) parent.postMessage({screening:r.id},'*')
+  else try { localStorage.setItem(storageKey,r.id) } catch {}
+}
+function advance() {
+  if (finish) finish()
+  else if (index+1<rows.length) go(index+1)
+  else pause()
+}
+$('#stage').onclick = advance
+$('#prev').onclick = ()=>go(index-1)
+$('#next').onclick = ()=>go(index+1)
+$('#auto').onclick = ()=>{
+  if (playing) return pause()
+  playing = true
+  $('#auto').textContent = '暂停'
+  if (index===rows.length-1 && !finish) go(0)
+  else schedule()
+}
+$('#chapters').onchange = e=>go(+e.target.value)
+$('#speed').onchange = ()=>go(index)
+$('#return').onclick = ()=>{
+  go(returnTo)
+  returnTo = undefined
+  $('#return').hidden = true
+}
+$('#settings').onclick = ()=>{pause(); $('#options').showModal()}
+$('#options').onchange = ()=>{audio(); go(index)}
+$('#source').onclick = ()=>{
+  const r = rows[index]
+  show('第 '+r.round+' 团 · 原文 #'+r.ref+' · 第 '+r.line+' 行').append(element('p',r.source+'　'+r.logged),element('p',r.text))
+}
+$('#leads').onclick = ()=>{
+  const panel = show('线索与事件')
+  if (!leads.size) panel.append(element('p','当前回放暂无可识别线索'))
+  for (const [name,indices] of leads) {
+    panel.append(element('h3',name))
+    indices.forEach((target,n)=>{
+      const r = rows[target]
+      const people = r.speaker || [...r.stage.people.values()].map(p=>p.speaker).join('、')
+      panel.append(jumpButton([n===0?'首次发现':r.resolved?'结案':'后续', '第 '+r.round+' 团',r.place,r.time,people,r.text.slice(0,60)].filter(Boolean).join(' · '),target))
+    })
+  }
+}
+$('#full').onclick = async ()=>{
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  } catch { show('当前浏览器不支持全屏') }
+}
+document.onkeydown = event=>{
+  if ($('dialog[open]') || event.target.matches('select,input')) return
+  const action = {ArrowRight:advance,ArrowLeft:$('#prev').onclick,' ':advance,a:$('#auto').onclick,f:$('#full').onclick}[event.key]
+  if (action) {event.preventDefault(); action()}
+}
+if (rows.length) {
+  compile()
+  let resume = movie.resume
+  if (parent===window) try {resume = localStorage.getItem(storageKey)} catch {}
+  go(Math.max(0,rows.findIndex(r=>r.id===resume)))
+} else {
+  $('main').replaceChildren(element('article','此范围没有可播放的内容。可在玩家卷宗中校对知情范围。'))
+  document.onkeydown = null
+}
+</script>
+</html>

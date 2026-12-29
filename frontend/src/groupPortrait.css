@@ -1,0 +1,21 @@
+.group-portrait-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr); gap: 16px; }
+.group-portrait-result, .group-portrait-editor { min-width: 0; }
+.group-portrait-figure { margin: 0; display: grid; justify-items: start; gap: .75rem; }
+.group-portrait-figure img { display: block; width: 100%; max-height: min(68vh, 580px); object-fit: contain; border-radius: 7px; border: 1px solid var(--line); background: var(--field); }
+.group-portrait-figure p { margin: 0 0 .25rem; overflow-wrap: anywhere; }
+.group-portrait-empty { min-height: 250px; display: grid; justify-items: center; align-content: center; gap: 8px; padding: 20px; text-align: center; border: 1px dashed var(--light-line); border-radius: 8px; background: var(--field); color: var(--dim); }
+.group-portrait-empty svg { width: 44px; height: 44px; stroke-width: 1.25; color: var(--gold); opacity: .7; }
+.group-portrait-editor fieldset { padding: 0; margin: 0 0 .9rem; border: 0; min-width: 0; }
+.group-portrait-editor legend { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; margin-bottom: .5rem; width: 100%; }
+.group-portrait-legend-actions { margin-left: auto; display: inline-flex; gap: 10px; }
+.group-portrait-roster { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; max-height: 330px; overflow-y: auto; border-top: 1px solid var(--line); }
+.group-portrait-roster li { display: flex; gap: .65rem; justify-content: space-between; align-items: start; padding: .6rem 4px; border-bottom: 1px solid var(--line); }
+.group-portrait-roster li:hover { background: var(--panel-hover); }
+.group-portrait-roster label { display: flex; gap: .55rem; min-width: 0; align-items: start; cursor: pointer; }
+.group-portrait-roster input { margin-top: .22rem; }
+.group-portrait-roster small { display: block; margin-top: .2rem; color: var(--dim); overflow-wrap: anywhere; }
+.group-portrait-roster .inline-link { flex-shrink: 0; }
+.group-portrait-style { display: grid; gap: .4rem; color: var(--quiet); font-size: .875rem; }
+.group-portrait-privacy { margin: .75rem 0 .6rem; font-size: .84rem; }
+.group-portrait-hint { font-size: .82rem; color: var(--dim); margin-top: 8px; }
+@media (max-width: 850px) { .group-portrait-grid { grid-template-columns: minmax(0, 1fr); } }

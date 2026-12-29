@@ -1,0 +1,49 @@
+.stats-page { display: grid; gap: 16px; }
+.stats-section { min-width: 0; }
+.stats-tables-grid, .stats-vitals-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.stats-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stats-metrics > div { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--field); }
+.stats-metrics dt, .stats-caption { color: var(--dim); font-size: .85rem; }
+.stats-metrics dd { font-size: 1.38rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 4px; color: var(--text); }
+.stats-metrics small { color: var(--gold); font-size: .84rem; font-weight: 500; margin-left: 8px; }
+.stats-ratio { height: 8px; margin-block: 12px 4px; border-radius: 99px; background: var(--ratio-fail); overflow: hidden; }
+.stats-ratio span { display: block; height: 100%; background: var(--ratio-ok); transition: width .25s ease; }
+.stats-ratio-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .78rem; color: var(--dim); margin-top: 6px; }
+.stats-ratio-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.stats-ratio-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.stats-ratio-legend i.ok { background: var(--ratio-ok); }
+.stats-ratio-legend i.fail { background: var(--ratio-fail); }
+.stats-caption { margin-top: 11px; }
+.stats-section h3 { font: 700 1rem/1.4 var(--display); color: var(--text); margin-bottom: 8px; }
+.stats-table-scroll { overflow-x: auto; }
+.stats-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.stats-table :is(th, td) { text-align: left; border-bottom: 1px solid var(--line); padding: 9px 10px; vertical-align: middle; }
+.stats-table tbody tr:hover:not(:has(.role-heading)) { background: var(--panel-hover); }
+.stats-table tr:last-child > * { border-bottom-color: transparent; }
+.stats-table th[scope="col"] { color: var(--dim); font-weight: 600; white-space: nowrap; font-size: .82rem; }
+.stats-table th[scope="row"] { min-width: 7rem; font-weight: 500; color: var(--text); }
+.stats-table td { font-variant-numeric: tabular-nums; }
+.stats-table small { display: block; color: var(--dim); font-size: .78rem; }
+.stats-table .evidence-links { margin-top: 0; }
+.stats-skill-bar { display: block; height: 4px; max-width: 12rem; margin-top: 4px; background: var(--gold); opacity: .7; border-radius: 3px; }
+.stats-select { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 8px; color: var(--dim); font-size: .88rem; white-space: nowrap; }
+.stats-select select { width: auto; min-width: 10rem; max-width: min(65vw, 20rem); background: var(--field); color: var(--text); border: 1px solid var(--light-line); border-radius: 6px; padding: 6px 28px 6px 10px; min-height: 36px; }
+.stats-character-skills, .stats-receipts, .stats-vitals-grid { margin-top: 16px; }
+.stats-receipts { padding-block: 10px; border-block: 1px solid var(--line); }
+.stats-receipts summary { cursor: pointer; color: var(--gold); font-weight: 500; }
+.stats-vital-section { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); }
+.stats-vital-plot { display: block; width: 100%; height: auto; margin: 8px 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.stats-chart-grid line { stroke: var(--line); stroke-dasharray: 3 4; }
+.stats-chart-grid text { fill: var(--dim); font-size: 12px; }
+.stats-chart-point line { stroke: var(--gold); stroke-width: 2; }
+.stats-chart-point circle { fill: var(--gold); }
+.stats-investigator { margin-top: 16px; }
+.stats-notes { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.stats-notes .stats-caption { margin-top: 0; }
+@media (max-width: 1000px) {
+  .stats-tables-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .stats-vitals-grid { grid-template-columns: minmax(0, 1fr); }
+  .stats-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

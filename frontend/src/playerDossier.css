@@ -1,0 +1,69 @@
+.player-dossier, .player-dossier-sections, .player-dossier-review-form {
+  display: grid;
+  gap: 1rem;
+}
+.player-dossier-sections {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.player-dossier-controls { margin: .5rem 0 .85rem; }
+.player-dossier-coverage { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.player-dossier-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border: 1px solid var(--line); border-radius: 99px; background: var(--field);
+  color: var(--quiet); font-size: .82rem; font-variant-numeric: tabular-nums;
+}
+.player-dossier-pill strong { color: var(--gold); }
+.player-dossier-pill.warn { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-text); }
+.player-dossier-pill.warn strong { color: var(--warn-text); }
+.player-dossier-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.player-dossier-preview-head h3 { font: 700 1.15rem/1.35 var(--display); color: var(--text); }
+.player-dossier-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.player-dossier-card-head h3 { font: 700 1.05rem/1.35 var(--display); color: var(--text); }
+.player-dossier-entry, .player-dossier-review-row {
+  border-top: 1px solid var(--line);
+  padding-block: .72rem;
+  overflow-wrap: anywhere;
+}
+.player-dossier summary { color: var(--gold); cursor: pointer; font-weight: 500; }
+.player-dossier-review-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 700 1.08rem/1.4 var(--display); color: var(--text); list-style: none; }
+.player-dossier-review-title::-webkit-details-marker { display: none; }
+.player-dossier-review-title::before { content: "▸"; display: inline-block; color: var(--gold); font-size: .85em; transition: transform .15s ease; }
+details[open] > .player-dossier-review-title::before { transform: rotate(90deg); }
+.player-dossier-entry blockquote, .player-dossier-review-form blockquote {
+  margin: .5rem 0;
+  border-inline-start: 2px solid var(--gold);
+  padding: .4rem .75rem;
+  background: var(--field);
+  border-radius: 0 5px 5px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.player-dossier-review-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .85rem;
+}
+.player-dossier-review-row p { margin: 0 0 .35rem; line-height: 1.6; }
+.player-dossier-review-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-size: .8rem; color: var(--dim); }
+.player-dossier-badge { display: inline-flex; padding: 1px 7px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface-2); color: var(--quiet); font-size: .75rem; }
+.player-dossier-badge.pending, .player-dossier-badge.unscoped { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-text); }
+.player-dossier-badge.reviewed { border-color: var(--success-line); background: var(--success-bg); color: var(--success-text); }
+.player-dossier-review-row button { flex-shrink: 0; }
+.player-dossier-pages { align-items: center; justify-content: center; margin-top: .75rem; }
+.player-dossier-audience { margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--field); padding: .6rem .8rem; }
+.player-dossier-audience legend { display: flex; align-items: center; gap: 10px; padding-inline: 4px; color: var(--quiet); font-size: .86rem; }
+.player-dossier-audience-list { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 6px; }
+.player-dossier-audience label { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; font-size: .88rem; }
+.player-dossier-audience input { width: auto; }
+.player-dossier-limit { margin: .55rem 0 0; padding: 7px 10px; border-left: 3px solid var(--gold); background: var(--soft-gold); color: var(--text); font-size: .86rem; overflow-wrap: anywhere; }
+.dialog form > label.player-dossier-autolink { display: flex; align-items: center; gap: .45rem; cursor: pointer; }
+.player-dossier-autolink input { width: auto; }
+.player-dossier-lead-picker label { display: grid; gap: 5px; font-size: .875rem; color: var(--quiet); }
+.player-dossier-lead-picker p { margin: .5rem 0 0; }
+.player-dossier-entry details details { margin-top: .65rem; }
+@media (max-width: 780px) {
+  .player-dossier-sections { grid-template-columns: minmax(0, 1fr); }
+  .player-dossier-review-row { flex-direction: column; }
+}
