@@ -16,6 +16,5 @@ desktop/release/
 *.zip
 *.exe
 desktop/release-history/
-desktop/installed.flag
 作品/
 .frontend-check/
