@@ -1,5 +1,7 @@
 # 泡泡档案馆
 
+[![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 面向 CoC 七版跑团的本地档案馆。导入骰娘导出的 TXT，整理带原文引用的团次卷宗，把连续团次积累到调查员档案，并给调查员生成或上传画像。
 
 ## 在 Windows 启动
@@ -195,3 +197,9 @@ npm.cmd --prefix frontend run build
 
 - [gehjaja](https://github.com/gehjaja) · 项目维护者
 - OpenAI Codex · AI 辅助贡献，参与项目文档整理与许可信息核对。
+
+## 许可证
+
+本项目的原创代码采用 [MIT 许可证](LICENSE)。使用、修改或分发代码时，请在所有副本或实质性部分中保留版权声明和许可声明。
+
+跑团日志、模组文本、规则书、角色画像和用户导入或生成的档案不在本许可范围内。分享前请确认相关权利和参与者的授权。
